@@ -1,6 +1,6 @@
 # Spec 0002 — Çok Kiracılı Kurum, Kimlik Doğrulama ve RBAC
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0002-plan.md`
 - Self-critique: done
@@ -39,29 +39,29 @@ Bir KOBİ'nin yöneticisi (Şirket Sahibi / GM), Şirket Karnesi'nde kendi izole
 - **Güvenlik sınırları (`docs/security.md`):** Oturum `HttpOnly`, `Secure`, `SameSite=Lax` cookie ile yönetilir (`localStorage` token yasak); yazma uçlarında CSRF koruması bulunur; `org_id` asla istemci isteğinden okunmaz; parolalar güçlü özet (hash) ile saklanır.
 
 ## Acceptance criteria
-- [ ] AC-1 — Geçerli kurum adı, ad soyad, büyük/küçük harf duyarsız benzersiz e-posta ve kurallara uygun parola ile kayıt yapıldığında yeni izole kurum (`TRY`, `Ocak` varsayılanlarıyla) ve `sahip` rolünde kullanıcı oluşur, oturum güvenli `HttpOnly` cookie ile açılır.
-- [ ] AC-2 — Kayıtlı kullanıcı doğru e-posta ve parolayla giriş yapabilir ve çıkış yaptığında oturum geçersiz kılınır; oturumsuz istekler korumalı kaynaklarda reddedilir (`401`).
-- [ ] AC-3 — Geçersiz parola (8 karakterden kısa veya harf/rakam eksik) kayıt/ekleme sırasında reddedilir; hatalı girişte genel Türkçe hata döner (kayıtlı e-posta sızmaz) ve art arda 5 başarısız denemede hesap 15 dakika kilitlenir.
-- [ ] AC-4 — Google veya Microsoft OAuth/OIDC akışı tamamlandığında: mevcut kullanıcı kendi kurum ve rolüyle oturum açar; sistemde kaydı olmayan yeni kullanıcı "Kurum bilgilerini tamamla" adımıyla yeni kurum + `sahip` hesabı oluşturup oturum açar; sağlayıcı yapılandırılmamışsa veya giriş iptal/başarısız olursa kullanıcı anlaşılır Türkçe hata ile Giriş ekranına döner (otomatik testlerde test stub'ı ile deterministik kanıtlanır).
-- [ ] AC-5 — Yalnızca `sahip` rolü kendi kurumuna yeni kullanıcı (ad, büyük/küçük harf duyarsız benzersiz e-posta, rol, ilk parola) ekleyebilir ve kurum içi kullanıcıların rollerini güncelleyebilir; aynı e-posta ile (büyük/küçük harf farkı dahil) tekrar kayıt reddedilir.
-- [ ] AC-6 — Kurumun son `sahip` kullanıcısının rolünü düşürme girişimi iş kuralıyla reddedilir (kurum sahipsiz bırakılamaz).
-- [ ] AC-7 — `görüntüleyici` rolü hiçbir yazma işleminde başarılı olamaz (`403`); `satış`, `finans` ve `görüntüleyici` rolleri kullanıcı/kurum yönetimi işlemlerinde reddedilir (`403`).
-- [ ] AC-8 — Kiracı izolasyonu: Kurum A'daki bir `sahip`, Kurum B'ye ait kullanıcı veya kurum kayıtlarını listeleyemez, okuyamaz veya rolünü değiştiremez; çapraz kiracı erişim denemesi varlık sızdırmadan `404` döner (gerçek PostgreSQL entegrasyon testiyle kanıtlanır).
-- [ ] AC-9 — Arayüzde oturumsuz kullanıcı Giriş (e-posta + Google/Microsoft) ve Kurum Kaydı ekranlarını, hatalı giriş uyarısını ve yükleniyor durumunu görür; oturumlu kullanıcı üst çubukta adını/rolünü ve Çıkış yap düğmesini görür.
-- [ ] AC-10 — Arayüzde Ayarlar ekranı `sahip` için kurum bilgisi + ekip listesi + kullanıcı ekleme/rol güncelleme sunar; `sahip` dışındaki rollerde yetkisiz uyarısı (`role="alert"`) gösterir ve yönetim formlarını gizler.
+- [x] AC-1 — Geçerli kurum adı, ad soyad, büyük/küçük harf duyarsız benzersiz e-posta ve kurallara uygun parola ile kayıt yapıldığında yeni izole kurum (`TRY`, `Ocak` varsayılanlarıyla) ve `sahip` rolünde kullanıcı oluşur, oturum güvenli `HttpOnly` cookie ile açılır.
+- [x] AC-2 — Kayıtlı kullanıcı doğru e-posta ve parolayla giriş yapabilir ve çıkış yaptığında oturum geçersiz kılınır; oturumsuz istekler korumalı kaynaklarda reddedilir (`401`).
+- [x] AC-3 — Geçersiz parola (8 karakterden kısa veya harf/rakam eksik) kayıt/ekleme sırasında reddedilir; hatalı girişte genel Türkçe hata döner (kayıtlı e-posta sızmaz) ve art arda 5 başarısız denemede hesap 15 dakika kilitlenir.
+- [x] AC-4 — Google veya Microsoft OAuth/OIDC akışı tamamlandığında: mevcut kullanıcı kendi kurum ve rolüyle oturum açar; sistemde kaydı olmayan yeni kullanıcı "Kurum bilgilerini tamamla" adımıyla yeni kurum + `sahip` hesabı oluşturup oturum açar; sağlayıcı yapılandırılmamışsa veya giriş iptal/başarısız olursa kullanıcı anlaşılır Türkçe hata ile Giriş ekranına döner (otomatik testlerde test stub'ı ile deterministik kanıtlanır).
+- [x] AC-5 — Yalnızca `sahip` rolü kendi kurumuna yeni kullanıcı (ad, büyük/küçük harf duyarsız benzersiz e-posta, rol, ilk parola) ekleyebilir ve kurum içi kullanıcıların rollerini güncelleyebilir; aynı e-posta ile (büyük/küçük harf farkı dahil) tekrar kayıt reddedilir.
+- [x] AC-6 — Kurumun son `sahip` kullanıcısının rolünü düşürme girişimi iş kuralıyla reddedilir (kurum sahipsiz bırakılamaz).
+- [x] AC-7 — `görüntüleyici` rolü hiçbir yazma işleminde başarılı olamaz (`403`); `satış`, `finans` ve `görüntüleyici` rolleri kullanıcı/kurum yönetimi işlemlerinde reddedilir (`403`).
+- [x] AC-8 — Kiracı izolasyonu: Kurum A'daki bir `sahip`, Kurum B'ye ait kullanıcı veya kurum kayıtlarını listeleyemez, okuyamaz veya rolünü değiştiremez; çapraz kiracı erişim denemesi varlık sızdırmadan `404` döner (gerçek PostgreSQL entegrasyon testiyle kanıtlanır).
+- [x] AC-9 — Arayüzde oturumsuz kullanıcı Giriş (e-posta + Google/Microsoft) ve Kurum Kaydı ekranlarını, hatalı giriş uyarısını ve yükleniyor durumunu görür; oturumlu kullanıcı üst çubukta adını/rolünü ve Çıkış yap düğmesini görür.
+- [x] AC-10 — Arayüzde Ayarlar ekranı `sahip` için kurum bilgisi + ekip listesi + kullanıcı ekleme/rol güncelleme sunar; `sahip` dışındaki rollerde yetkisiz uyarısı (`role="alert"`) gösterir ve yönetim formlarını gizler.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 1 |
+| Fix rounds | 1 |
+| Review findings: real / noise / deferred | 6 / 0 / 2 |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 |
