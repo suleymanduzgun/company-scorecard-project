@@ -157,7 +157,13 @@ public sealed class AuthAndTenancyIntegrationTests : IAsyncLifetime
         });
         var ownerCsrf = ExtractCookieValue(reg, AuthCookieHelper.CsrfCookieName);
 
-        foreach (var (email, role) in new[] { ("satis@vega.com", "Sales"), ("izle@vega.com", "Viewer") })
+        var createdUsers = new List<OrganizationUserDto>();
+        foreach (var (email, role) in new[]
+        {
+            ("satis@vega.com", "Sales"),
+            ("finans@vega.com", "Finance"),
+            ("izle@vega.com", "Viewer")
+        })
         {
             using var addReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/users")
             {
@@ -166,14 +172,20 @@ public sealed class AuthAndTenancyIntegrationTests : IAsyncLifetime
             addReq.Headers.Add(AuthCookieHelper.CsrfHeaderName, ownerCsrf);
             using var resp = await ownerClient.SendAsync(addReq);
             Assert.Equal(HttpStatusCode.Created, resp.StatusCode);
+            createdUsers.Add((await resp.Content.ReadFromJsonAsync<OrganizationUserDto>())!);
         }
 
-        foreach (var email in new[] { "satis@vega.com", "izle@vega.com" })
+        var targetUserId = createdUsers[0].Id;
+
+        foreach (var email in new[] { "satis@vega.com", "finans@vega.com", "izle@vega.com" })
         {
             using var client = CreateCookieClient(factory);
             using var login = await client.PostAsJsonAsync("/api/v1/auth/login", new { email, password = "Parola123" });
             Assert.Equal(HttpStatusCode.OK, login.StatusCode);
             var csrf = ExtractCookieValue(login, AuthCookieHelper.CsrfCookieName);
+
+            using var orgResp = await client.GetAsync("/api/v1/organization");
+            Assert.Equal(HttpStatusCode.Forbidden, orgResp.StatusCode);
 
             using var listResp = await client.GetAsync("/api/v1/users");
             Assert.Equal(HttpStatusCode.Forbidden, listResp.StatusCode);
@@ -191,6 +203,14 @@ public sealed class AuthAndTenancyIntegrationTests : IAsyncLifetime
             createReq.Headers.Add(AuthCookieHelper.CsrfHeaderName, csrf);
             using var createResp = await client.SendAsync(createReq);
             Assert.Equal(HttpStatusCode.Forbidden, createResp.StatusCode);
+
+            using var patchReq = new HttpRequestMessage(HttpMethod.Patch, $"/api/v1/users/{targetUserId}/role")
+            {
+                Content = JsonContent.Create(new { role = "Viewer" })
+            };
+            patchReq.Headers.Add(AuthCookieHelper.CsrfHeaderName, csrf);
+            using var patchResp = await client.SendAsync(patchReq);
+            Assert.Equal(HttpStatusCode.Forbidden, patchResp.StatusCode);
         }
     }
 

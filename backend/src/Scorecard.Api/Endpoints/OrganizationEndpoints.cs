@@ -1,3 +1,4 @@
+using Scorecard.Api.Security;
 using Scorecard.Application.Identity;
 
 namespace Scorecard.Api.Endpoints;
@@ -13,7 +14,7 @@ public static class OrganizationEndpoints
             var result = await handler.GetOrganizationAsync(cancellationToken);
             return result.IsSuccess ? Results.Ok(result.Value) : AuthEndpoints.ToProblem(result.Error!);
         })
-        .RequireAuthorization();
+        .RequireAuthorization(AuthorizationPolicies.OwnerOnly);
 
         return endpoints;
     }

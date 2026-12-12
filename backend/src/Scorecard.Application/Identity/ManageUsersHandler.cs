@@ -12,9 +12,10 @@ public sealed class ManageUsersHandler(
 {
     public async Task<Result<OrganizationDto>> GetOrganizationAsync(CancellationToken cancellationToken)
     {
-        if (!tenantContext.IsAuthenticated || tenantContext.OrganizationId is null)
+        var authz = EnsureOwner();
+        if (!authz.IsSuccess)
         {
-            return Result<OrganizationDto>.Failure(ErrorCode.Unauthorized, "Oturum gerekli.");
+            return Result<OrganizationDto>.Failure(authz.Error!.Code, authz.Error.Message);
         }
 
         var org = await repository.GetCurrentOrganizationAsync(cancellationToken);
