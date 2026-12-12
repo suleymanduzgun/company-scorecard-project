@@ -43,3 +43,8 @@
 - **Backend (yürüyen iskelet ile etkinleştirilir):** C# nullable reference types (`<Nullable>enable</Nullable>`), uyarıları hata sayma (`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`), `.editorconfig` + `dotnet format --verify-no-changes`.
 - **Frontend (yürüyen iskelet ile etkinleştirilir):** TypeScript `strict: true` (`tsc --noEmit`), ESLint ve Prettier kontrolü.
 - **Tüm kontroller:** `scripts/check` içinde tek sözleşme altında koşar.
+
+## UI Mockups (Spec aşaması kuralı)
+- Kullanıcı arayüzü içeren **her spec** için ANALYZE aşamasında, [sirket-karnesi-domain-brief.pdf](../sirket-karnesi-domain-brief.pdf) içindeki görsel örneklere ve bilgi mimarisine sadık etkileşimli bir **HTML mockup artifact'i** (`generative_ui` — Antigravity etkileşimli artifact) üretilir.
+- Mockup, spec'te tanımlı tüm UI durumlarını (*Loading*, *Success*, *Empty*, *Error*, *No permission* vb.) etkileşimli olarak incelemeye olanak tanır.
+- Spec dosyasındaki `User experience → Design reference` satırı üretilen mockup artifact'ini (dosya adı, sürüm ve tarih) açıkça referans gösterir; mockup dosyası repo içine kopyalanmaz (`docs/testing.md` Evidence policy).
