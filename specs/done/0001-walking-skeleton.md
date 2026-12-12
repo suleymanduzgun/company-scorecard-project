@@ -1,6 +1,6 @@
 # Spec 0001 — Yürüyen İskelet (Walking Skeleton)
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0001-plan.md`
 - Self-critique: done
@@ -32,26 +32,26 @@
 - **Performans & hijyen:** Hızlı doğrulama profili (`--fast`) Docker gerektirmeden çalışmalıdır; her iki profil (`--fast` ve `full`) `scripts/residue` ile sıfır artık süreç bırakmalıdır.
 
 ## Acceptance criteria
-- [ ] AC-1 — Veritabanı erişilebilir olduğunda sağlık kontrolü başarılı yanıt döner ve hem servisin hem veritabanının sağlıklı olduğunu bildirir.
-- [ ] AC-2 — Veritabanı erişilemez olduğunda veya 3 saniye içinde yanıt vermediğinde sağlık kontrolü sağlıksız yanıt döner; yanıtta bağlantı dizesi, parola, SQL veya stack trace yer almaz.
-- [ ] AC-3 — Kullanıcı uygulamayı açtığında Şirket Karnesi ana gezinme kabuğu (Karne aktif; Teklif Hattı, İşler ve Gelir, Giderler, Hedefler, Ayarlar `aria-disabled="true"` / "Yakında" pasif) ve "Sistem hazır" durumu görüntülenir.
-- [ ] AC-4 — Sağlık durumu sorgusu tamamlanmadan önce arayüzde yükleniyor durumu gösterilir.
-- [ ] AC-5 — Sağlık kontrolü başarısız olduğunda veya sunucuya ulaşılamadığında arayüzde Türkçe hata mesajı ve "Tekrar dene" düğmesi görünür; düğmeye tıklandığında sorgu yeniden tetiklenir.
-- [ ] AC-6 — Mimari testler, `Scorecard.Domain` katmanının hiçbir üst katmana veya framework'e bağımlı olmadığını ve `Scorecard.Application` katmanının `Infrastructure`/`Api` katmanlarına bağımlı olmadığını doğrular.
-- [ ] AC-7 — `scripts/check --fast` (Docker'sız) ve `scripts/check` (tam profil, gerçek PostgreSQL entegrasyon testi dahil) yeşil geçer, her iki profilde `scripts/residue` temiz sonuç (`clean`) üretir ve `.github/workflows/check.yml` gerekli `.NET 10` / `Node 24` / `pnpm` adımlarıyla tam profili çalıştırır.
+- [x] AC-1 — Veritabanı erişilebilir olduğunda sağlık kontrolü başarılı yanıt döner ve hem servisin hem veritabanının sağlıklı olduğunu bildirir.
+- [x] AC-2 — Veritabanı erişilemez olduğunda veya 3 saniye içinde yanıt vermediğinde sağlık kontrolü sağlıksız yanıt döner; yanıtta bağlantı dizesi, parola, SQL veya stack trace yer almaz.
+- [x] AC-3 — Kullanıcı uygulamayı açtığında Şirket Karnesi ana gezinme kabuğu (Karne aktif; Teklif Hattı, İşler ve Gelir, Giderler, Hedefler, Ayarlar `aria-disabled="true"` / "Yakında" pasif) ve "Sistem hazır" durumu görüntülenir.
+- [x] AC-4 — Sağlık durumu sorgusu tamamlanmadan önce arayüzde yükleniyor durumu gösterilir.
+- [x] AC-5 — Sağlık kontrolü başarısız olduğunda veya sunucuya ulaşılamadığında arayüzde Türkçe hata mesajı ve "Tekrar dene" düğmesi görünür; düğmeye tıklandığında sorgu yeniden tetiklenir.
+- [x] AC-6 — Mimari testler, `Scorecard.Domain` katmanının hiçbir üst katmana veya framework'e bağımlı olmadığını ve `Scorecard.Application` katmanının `Infrastructure`/`Api` katmanlarına bağımlı olmadığını doğrular.
+- [x] AC-7 — `scripts/check --fast` (Docker'sız) ve `scripts/check` (tam profil, gerçek PostgreSQL entegrasyon testi dahil) yeşil geçer, her iki profilde `scripts/residue` temiz sonuç (`clean`) üretir ve `.github/workflows/check.yml` gerekli `.NET 10` / `Node 24` / `pnpm` adımlarıyla tam profili çalıştırır.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 1 |
+| Fix rounds | 0 |
+| Review findings: real / noise / deferred | 0 / 0 / 0 |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 |
