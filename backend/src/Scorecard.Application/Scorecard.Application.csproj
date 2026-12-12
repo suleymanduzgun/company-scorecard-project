@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Scorecard.Application</RootNamespace>
+    <AssemblyName>Scorecard.Application</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Scorecard.Domain\Scorecard.Domain.csproj" />
+  </ItemGroup>
+</Project>

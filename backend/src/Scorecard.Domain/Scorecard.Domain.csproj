@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Scorecard.Domain</RootNamespace>
+    <AssemblyName>Scorecard.Domain</AssemblyName>
+  </PropertyGroup>
+</Project>

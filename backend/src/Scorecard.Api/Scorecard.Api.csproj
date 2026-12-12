@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <RootNamespace>Scorecard.Api</RootNamespace>
+    <AssemblyName>Scorecard.Api</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Scorecard.Application\Scorecard.Application.csproj" />
+    <ProjectReference Include="..\Scorecard.Infrastructure\Scorecard.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>
