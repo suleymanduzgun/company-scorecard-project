@@ -21,16 +21,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The bootstrap workflow may add toolchain setup steps here (e.g. setup-java, setup-node)
-      # to match the commands it writes into scripts/check.conf.
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install frontend dependencies
+        run: pnpm --dir frontend install --frozen-lockfile
       # --fast is for the inner loop only; CI always runs the full contract (docs/testing.md).
       - name: Verification contract
-        run: |
-          if [ -f scripts/check.conf ]; then
-            ./scripts/check
-          else
-            echo "scripts/check.conf not present yet (pre-bootstrap) — skipping."
-          fi
+        run: ./scripts/check
 
   extension:
     runs-on: ubuntu-latest
