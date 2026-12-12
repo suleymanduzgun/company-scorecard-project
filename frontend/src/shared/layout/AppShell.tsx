@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { AuthenticatedUser } from '../api/authClient';
 
-export type ActivePage = 'scorecard' | 'settings';
+export type ActivePage = 'scorecard' | 'quotes' | 'settings';
 
 export interface NavItem {
   id: string;
@@ -12,7 +12,7 @@ export interface NavItem {
 
 const NAV_ITEMS: readonly NavItem[] = [
   { id: 'scorecard', label: 'Karne', page: 'scorecard' },
-  { id: 'quotes', label: 'Teklif Hattı', disabled: true },
+  { id: 'quotes', label: 'Teklif Hattı', page: 'quotes' },
   { id: 'jobs', label: 'İşler ve Gelir', disabled: true },
   { id: 'expenses', label: 'Giderler', disabled: true },
   { id: 'targets', label: 'Hedefler', disabled: true },
@@ -36,7 +36,7 @@ export function AppShell({
   onLogout,
   children,
 }: AppShellProps) {
-  const settingsEnabled = Boolean(onNavigate);
+  const navigationEnabled = Boolean(onNavigate);
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50 text-slate-900">
@@ -51,8 +51,8 @@ export function AppShell({
 
           <nav className="p-3 space-y-1" aria-label="Ana gezinme">
             {NAV_ITEMS.map((item) => {
-              const isSettings = item.id === 'settings';
-              const isEnabled = item.page === 'scorecard' || (isSettings && settingsEnabled);
+              const isEnabled =
+                item.page === 'scorecard' || (Boolean(item.page) && navigationEnabled);
               const isActive = item.page === activePage && isEnabled;
 
               if (isEnabled && item.page) {
@@ -107,6 +107,8 @@ export function AppShell({
           <div className="text-sm font-medium text-slate-600">
             {activePage === 'settings' ? (
               <span className="text-slate-900 font-semibold">Ayarlar — Kurum ve Ekip</span>
+            ) : activePage === 'quotes' ? (
+              <span className="text-slate-900 font-semibold">Teklif Hattı</span>
             ) : (
               <>
                 Karne — <span className="text-slate-900 font-semibold">Özet</span>
