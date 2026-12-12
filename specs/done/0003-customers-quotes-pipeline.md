@@ -1,6 +1,6 @@
 # Spec 0003 — Müşteri Kartları ve Sürümlü Teklif Hattı
 
-- Status: In progress
+- Status: Shipped
 - Mode: lite
 - Plan: `specs/plans/0003-plan.md`
 - Self-critique: done
@@ -39,29 +39,29 @@ Satış sorumlusu ve şirket sahibi, kurumlarının müşterilerini hafif kartla
 - **Veri kuralları (`docs/conventions.md`):** Tüm tutarlar backend'de `decimal` / PostgreSQL'de `numeric(18,2)` (KDV hariç, `> 0`); zamanlar UTC `DateTimeOffset` + `TimeProvider`; `QuoteRevision` ve `EventLog` salt-ekleme.
 
 ## Acceptance criteria
-- [ ] AC-1 — `sahip` veya `satış` kullanıcısı müşteri kartı (unvan, iletişim, etiketler) oluşturup güncelleyebilir; geçersiz/boş unvan reddedilir (`400`); tüm roller kendi kurum müşterilerini listeleyebilir.
-- [ ] AC-2 — `sahip` veya `satış` kullanıcısı yeni teklif oluşturduğunda kurum+yıl bazlı benzersiz ve ardışık `TKF-YYYY-NNN` numarası atanır (sorumlu belirtilmezse mevcut kullanıcı atanır, başka kurumun kullanıcısı `404` döner), durum `TASLAK`, ilk sürüm `R0` olarak kaydedilir ve `EventLog` kaydı oluşur; sıfır veya negatif tutar reddedilir (`400`).
-- [ ] AC-3 — Açık teklife yeni revizyon eklendiğinde sürüm `R1`, `R2`... olarak artar, durum `REVİZYONDA` olur, eski revizyonlar değişmeden/silinmeden korunur ve `EventLog` kaydı yazılır; kapanmış teklife revizyon ekleme reddedilir (`409`).
-- [ ] AC-4 — Geçerli durum geçişleri (`TASLAK → GÖNDERİLDİ`, `GÖNDERİLDİ/REVİZYONDA → KAZANILDI | KAYBEDİLDİ | VAZGEÇİLDİ`) çalışır ve `EventLog`'a yazılır; kapanmış tekliften herhangi bir geçiş veya geçersiz geçiş reddedilir (`409`).
-- [ ] AC-5 — `KAYBEDİLDİ` geçişinde kayıp nedeni (`fiyat` / `rakip` / `zamanlama` / `diğer`) zorunludur; neden belirtilmeden yapılan geçiş reddedilir (`400`).
-- [ ] AC-6 — Teklif Hattı özeti; açık tekliflerin son revizyon tutarları toplamını (`decimal`), açık teklif yaşını (`TimeProvider` gün farkı) ve kazanma oranını (`KAZANILDI / (KAZANILDI + KAYBEDİLDİ)`, `VAZGEÇİLDİ` hariç, payda `0` iken `null`, adet ve tutar bazında) doğru hesaplar.
-- [ ] AC-7 — `finans` ve `görüntüleyici` rolleri müşteri ve teklif hattını okuyabilir (`200`), ancak müşteri/teklif/revizyon oluşturma veya durum güncelleme girişimleri reddedilir (`403`).
-- [ ] AC-8 — Kiracı izolasyonu: Kurum A kullanıcısı Kurum B'nin müşteri, teklif veya revizyonlarını listeleyemez, okuyamaz, değiştiremez ve Kurum B'nin müşterisiyle teklif açamaz (`404`, gerçek PostgreSQL 17 entegrasyon testiyle kanıtlanır).
-- [ ] AC-9 — Arayüzde Teklif Hattı ekranı *Loading*, *Empty*, *Error* ("Tekrar dene") ve *Success* (özet + tablo + seçili teklifin revizyon zinciri + yeni teklif/revizyon/durum akışı) durumlarını doğru gösterir.
-- [ ] AC-10 — Arayüzde `finans` ve `görüntüleyici` rolleri için Teklif Hattı salt okunur bilgi bandı gösterir ve yazma/düzenleme düğmelerini gizler.
+- [x] AC-1 — `sahip` veya `satış` kullanıcısı müşteri kartı (unvan, iletişim, etiketler) oluşturup güncelleyebilir; geçersiz/boş unvan reddedilir (`400`); tüm roller kendi kurum müşterilerini listeleyebilir.
+- [x] AC-2 — `sahip` veya `satış` kullanıcısı yeni teklif oluşturduğunda kurum+yıl bazlı benzersiz ve ardışık `TKF-YYYY-NNN` numarası atanır (sorumlu belirtilmezse mevcut kullanıcı atanır, başka kurumun kullanıcısı `404` döner), durum `TASLAK`, ilk sürüm `R0` olarak kaydedilir ve `EventLog` kaydı oluşur; sıfır veya negatif tutar reddedilir (`400`).
+- [x] AC-3 — Açık teklife yeni revizyon eklendiğinde sürüm `R1`, `R2`... olarak artar, durum `REVİZYONDA` olur, eski revizyonlar değişmeden/silinmeden korunur ve `EventLog` kaydı yazılır; kapanmış teklife revizyon ekleme reddedilir (`409`).
+- [x] AC-4 — Geçerli durum geçişleri (`TASLAK → GÖNDERİLDİ`, `GÖNDERİLDİ/REVİZYONDA → KAZANILDI | KAYBEDİLDİ | VAZGEÇİLDİ`) çalışır ve `EventLog`'a yazılır; kapanmış tekliften herhangi bir geçiş veya geçersiz geçiş reddedilir (`409`).
+- [x] AC-5 — `KAYBEDİLDİ` geçişinde kayıp nedeni (`fiyat` / `rakip` / `zamanlama` / `diğer`) zorunludur; neden belirtilmeden yapılan geçiş reddedilir (`400`).
+- [x] AC-6 — Teklif Hattı özeti; açık tekliflerin son revizyon tutarları toplamını (`decimal`), açık teklif yaşını (`TimeProvider` gün farkı) ve kazanma oranını (`KAZANILDI / (KAZANILDI + KAYBEDİLDİ)`, `VAZGEÇİLDİ` hariç, payda `0` iken `null`, adet ve tutar bazında) doğru hesaplar.
+- [x] AC-7 — `finans` ve `görüntüleyici` rolleri müşteri ve teklif hattını okuyabilir (`200`), ancak müşteri/teklif/revizyon oluşturma veya durum güncelleme girişimleri reddedilir (`403`).
+- [x] AC-8 — Kiracı izolasyonu: Kurum A kullanıcısı Kurum B'nin müşteri, teklif veya revizyonlarını listeleyemez, okuyamaz, değiştiremez ve Kurum B'nin müşterisiyle teklif açamaz (`404`, gerçek PostgreSQL 17 entegrasyon testiyle kanıtlanır).
+- [x] AC-9 — Arayüzde Teklif Hattı ekranı *Loading*, *Empty*, *Error* ("Tekrar dene") ve *Success* (özet + tablo + seçili teklifin revizyon zinciri + yeni teklif/revizyon/durum akışı) durumlarını doğru gösterir.
+- [x] AC-10 — Arayüzde `finans` ve `görüntüleyici` rolleri için Teklif Hattı salt okunur bilgi bandı gösterir ve yazma/düzenleme düğmelerini gizler.
 
 ## Definition of Done
-- [ ] Every acceptance criterion mapped to proof (test or reproducible observation)
-- [ ] `scripts/check` green
-- [ ] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
-- [ ] Docs / ADRs updated if behavior or architecture changed
-- [ ] Spec moved to `specs/done/` (it becomes immutable there)
+- [x] Every acceptance criterion mapped to proof (test or reproducible observation)
+- [x] `scripts/check` green
+- [x] Independent review done; real findings fixed, noise rejected with written rationale, deferred ones in `specs/backlog.md`
+- [x] Docs / ADRs updated if behavior or architecture changed
+- [x] Spec moved to `specs/done/` (it becomes immutable there)
 
 ## Scorecard (fill at ship — honest numbers make the process improvable)
 | Metric | Value |
 |---|---|
-| Spec revisions | |
-| Fix rounds | |
-| Review findings: real / noise / deferred | |
-| Regressions introduced | |
-| Bugs escaped to production | |
+| Spec revisions | 1 |
+| Fix rounds | 1 |
+| Review findings: real / noise / deferred | 6 / 0 / 4 |
+| Regressions introduced | 0 |
+| Bugs escaped to production | 0 |
