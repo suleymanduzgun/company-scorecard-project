@@ -1,14 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
+import type { AuthenticatedUser } from '../../shared/api/authClient';
 import { fetchHealth, type HealthResponse } from '../../shared/api/healthClient';
-import { AppShell } from '../../shared/layout/AppShell';
+import { AppShell, type ActivePage } from '../../shared/layout/AppShell';
 
 type ViewState = { kind: 'loading' } | { kind: 'ready'; data: HealthResponse } | { kind: 'error' };
 
 interface ScorecardHomePageProps {
   loadHealth?: (signal?: AbortSignal) => Promise<HealthResponse>;
+  user?: AuthenticatedUser | null;
+  onNavigate?: (page: ActivePage) => void;
+  onLogout?: () => void;
 }
 
-export function ScorecardHomePage({ loadHealth = fetchHealth }: ScorecardHomePageProps) {
+export function ScorecardHomePage({
+  loadHealth = fetchHealth,
+  user,
+  onNavigate,
+  onLogout,
+}: ScorecardHomePageProps) {
   const [state, setState] = useState<ViewState>({ kind: 'loading' });
 
   const checkHealth = useCallback(
@@ -53,7 +62,13 @@ export function ScorecardHomePage({ loadHealth = fetchHealth }: ScorecardHomePag
     );
 
   return (
-    <AppShell statusBadge={statusBadge}>
+    <AppShell
+      statusBadge={statusBadge}
+      activePage="scorecard"
+      onNavigate={onNavigate}
+      user={user}
+      onLogout={onLogout}
+    >
       <div className="space-y-6 max-w-6xl">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Çeyreğin durumu</h1>
