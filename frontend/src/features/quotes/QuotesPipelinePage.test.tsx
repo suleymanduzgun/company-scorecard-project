@@ -158,21 +158,40 @@ describe('QuotesPipelinePage', () => {
     expect(screen.getByText('İlk teklif')).toBeInTheDocument();
     expect(screen.getByText('İndirimli')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: '+ Yeni Teklif' })).toBeInTheDocument();
+
+    // Keyboard accessibility on table row & persistent status filter
+    const row = screen.getByText('Depo Otomasyon Sistemi').closest('tr')!;
+    expect(row).toHaveAttribute('tabindex', '0');
+    row.focus();
+    await user.keyboard('{Enter}');
+    expect(row).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByLabelText('Durum:')).toBeInTheDocument();
   });
 
   it('renders read-only banner and hides write actions for Finance and Viewer', async () => {
-    render(
-      <QuotesPipelinePage
-        user={FINANCE_USER}
-        onNavigate={vi.fn()}
-        onLogout={vi.fn()}
-        loadPipeline={vi.fn().mockResolvedValue(POPULATED_PIPELINE)}
-        loadCustomers={vi.fn().mockResolvedValue(CUSTOMERS)}
-      />,
-    );
+    const viewerUser: AuthenticatedUser = {
+      ...FINANCE_USER,
+      userId: 'u-3',
+      fullName: 'Deniz Akın',
+      role: 'Viewer',
+      roleDisplayName: 'Görüntüleyici',
+    };
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Salt okunur görünüm');
-    expect(screen.queryByRole('button', { name: '+ Yeni Teklif' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '+ Revizyon Ekle' })).not.toBeInTheDocument();
+    for (const readOnlyUser of [FINANCE_USER, viewerUser]) {
+      render(
+        <QuotesPipelinePage
+          user={readOnlyUser}
+          onNavigate={vi.fn()}
+          onLogout={vi.fn()}
+          loadPipeline={vi.fn().mockResolvedValue(POPULATED_PIPELINE)}
+          loadCustomers={vi.fn().mockResolvedValue(CUSTOMERS)}
+        />,
+      );
+
+      expect(await screen.findByRole('status')).toHaveTextContent('Salt okunur görünüm');
+      expect(screen.queryByRole('button', { name: '+ Yeni Teklif' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: '+ Revizyon Ekle' })).not.toBeInTheDocument();
+      cleanup();
+    }
   });
 });
