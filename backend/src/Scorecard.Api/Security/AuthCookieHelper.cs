@@ -50,6 +50,9 @@ public static class AuthCookieHelper
         httpContext.Response.Cookies.Delete(OAuthPendingCookieName);
     }
 
+    public static bool ShouldUseSecureCookie(HttpContext httpContext, bool isDevelopment) =>
+        !isDevelopment || httpContext.Request.IsHttps;
+
     public static string IssueCsrfCookie(HttpContext httpContext, bool isDevelopment)
     {
         var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
@@ -60,7 +63,7 @@ public static class AuthCookieHelper
             {
                 HttpOnly = false,
                 SameSite = SameSiteMode.Lax,
-                Secure = !isDevelopment && httpContext.Request.IsHttps,
+                Secure = ShouldUseSecureCookie(httpContext, isDevelopment),
                 Path = "/"
             });
         return token;

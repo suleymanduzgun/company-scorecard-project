@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Scorecard.Api.Endpoints;
 using Scorecard.Api.Security;
@@ -26,15 +27,35 @@ builder.Services
             : CookieSecurePolicy.Always;
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
         options.SlidingExpiration = true;
-        options.Events.OnRedirectToLogin = ctx =>
+        options.Events.OnRedirectToLogin = async ctx =>
         {
             ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
-            return Task.CompletedTask;
+            var problemService = ctx.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
+            await problemService.TryWriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = ctx.HttpContext,
+                ProblemDetails = new ProblemDetails
+                {
+                    Status = StatusCodes.Status401Unauthorized,
+                    Title = "Oturum gerekli",
+                    Detail = "Bu işlem için giriş yapmanız gerekiyor."
+                }
+            });
         };
-        options.Events.OnRedirectToAccessDenied = ctx =>
+        options.Events.OnRedirectToAccessDenied = async ctx =>
         {
             ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
-            return Task.CompletedTask;
+            var problemService = ctx.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
+            await problemService.TryWriteAsync(new ProblemDetailsContext
+            {
+                HttpContext = ctx.HttpContext,
+                ProblemDetails = new ProblemDetails
+                {
+                    Status = StatusCodes.Status403Forbidden,
+                    Title = "Yetkisiz işlem",
+                    Detail = "Bu işlem için gerekli yetkiye sahip değilsiniz."
+                }
+            });
         };
     });
 

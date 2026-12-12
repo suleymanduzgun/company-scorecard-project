@@ -29,11 +29,16 @@ public sealed class CsrfMiddleware(RequestDelegate next)
                     Encoding.UTF8.GetBytes(headerToken)))
             {
                 context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                await context.Response.WriteAsJsonAsync(new ProblemDetails
+                var problemDetailsService = context.RequestServices.GetRequiredService<IProblemDetailsService>();
+                await problemDetailsService.TryWriteAsync(new ProblemDetailsContext
                 {
-                    Status = StatusCodes.Status403Forbidden,
-                    Title = "Güvenlik doğrulaması başarısız",
-                    Detail = "Geçersiz veya eksik CSRF doğrulama belirteci."
+                    HttpContext = context,
+                    ProblemDetails = new ProblemDetails
+                    {
+                        Status = StatusCodes.Status403Forbidden,
+                        Title = "Güvenlik doğrulaması başarısız",
+                        Detail = "Geçersiz veya eksik CSRF doğrulama belirteci."
+                    }
                 });
                 return;
             }

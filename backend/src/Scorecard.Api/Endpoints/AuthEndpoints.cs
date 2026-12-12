@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.DataProtection;
 using Scorecard.Api.Security;
@@ -132,7 +133,7 @@ public static class AuthEndpoints
                 {
                     HttpOnly = true,
                     SameSite = SameSiteMode.Lax,
-                    Secure = !env.IsDevelopment() && httpContext.Request.IsHttps,
+                    Secure = AuthCookieHelper.ShouldUseSecureCookie(httpContext, env.IsDevelopment()),
                     MaxAge = TimeSpan.FromMinutes(10),
                     Path = "/"
                 });
@@ -168,7 +169,7 @@ public static class AuthEndpoints
 
             if (string.IsNullOrWhiteSpace(state) ||
                 string.IsNullOrWhiteSpace(expectedState) ||
-                !string.Equals(expectedState, $"{authProvider}:{state}", StringComparison.Ordinal))
+                !FixedTimeStringEquals(expectedState, $"{authProvider}:{state}"))
             {
                 return RedirectWithError("Güvenlik doğrulaması (state) başarısız oldu. Lütfen tekrar deneyin.");
             }
@@ -186,9 +187,11 @@ public static class AuthEndpoints
                 return Results.Redirect("/");
             }
 
-            var protector = dataProtectionProvider.CreateProtector(PendingOAuthProtectorPurpose);
+            var protector = dataProtectionProvider
+                .CreateProtector(PendingOAuthProtectorPurpose)
+                .ToTimeLimitedDataProtector();
             var payload = JsonSerializer.Serialize(outcome.Value.PendingIdentity);
-            var protectedPayload = protector.Protect(payload);
+            var protectedPayload = protector.Protect(payload, TimeSpan.FromMinutes(15));
 
             httpContext.Response.Cookies.Append(
                 AuthCookieHelper.OAuthPendingCookieName,
@@ -197,7 +200,7 @@ public static class AuthEndpoints
                 {
                     HttpOnly = true,
                     SameSite = SameSiteMode.Lax,
-                    Secure = !env.IsDevelopment() && httpContext.Request.IsHttps,
+                    Secure = AuthCookieHelper.ShouldUseSecureCookie(httpContext, env.IsDevelopment()),
                     MaxAge = TimeSpan.FromMinutes(15),
                     Path = "/"
                 });
@@ -321,7 +324,9 @@ public static class AuthEndpoints
 
         try
         {
-            var protector = dataProtectionProvider.CreateProtector(PendingOAuthProtectorPurpose);
+            var protector = dataProtectionProvider
+                .CreateProtector(PendingOAuthProtectorPurpose)
+                .ToTimeLimitedDataProtector();
             var json = protector.Unprotect(raw);
             return JsonSerializer.Deserialize<OAuthExternalIdentity>(json);
         }
@@ -329,6 +334,14 @@ public static class AuthEndpoints
         {
             return null;
         }
+    }
+
+    private static bool FixedTimeStringEquals(string left, string right)
+    {
+        var leftBytes = Encoding.UTF8.GetBytes(left);
+        var rightBytes = Encoding.UTF8.GetBytes(right);
+        return leftBytes.Length == rightBytes.Length &&
+               CryptographicOperations.FixedTimeEquals(leftBytes, rightBytes);
     }
 
     public sealed record CompleteOAuthRequest(

@@ -122,6 +122,14 @@ public sealed class OAuthProviderClient(
             var email = root.TryGetProperty("email", out var emailEl) ? emailEl.GetString() : null;
             var name = root.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : email;
 
+            if (root.TryGetProperty("email_verified", out var verifiedEl) &&
+                verifiedEl.ValueKind == JsonValueKind.False)
+            {
+                return Result<OAuthExternalIdentity>.Failure(
+                    ErrorCode.Unauthorized,
+                    "Sağlayıcıdaki e-posta adresi doğrulanmamış.");
+            }
+
             if (string.IsNullOrWhiteSpace(subject) || string.IsNullOrWhiteSpace(email))
             {
                 return Result<OAuthExternalIdentity>.Failure(
