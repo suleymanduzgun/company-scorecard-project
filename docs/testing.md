@@ -1,18 +1,22 @@
 # Testing
 
-> **Template — filled during bootstrap.**
-
 ## The contract
 - Every acceptance criterion maps to at least one test (criterion ↔ test map lives in the plan).
 - Tests assert **behavior**, not implementation details or mere status codes.
 - The whole suite runs inside `scripts/check` — one command, everywhere.
 
 ## Frameworks & layout
-<!-- Test framework(s), where tests live, naming pattern. -->
+- **Backend birim testleri (`[fast]`):** **xUnit** (`backend/tests/Scorecard.Domain.Tests`, `backend/tests/Scorecard.Application.Tests`). Veritabanı veya Docker gerektirmez; sabit `FakeTimeProvider` ile çalışır.
+- **Backend entegrasyon testleri (`full`):** **xUnit + `WebApplicationFactory` + Testcontainers (PostgreSQL 17)** (`backend/tests/Scorecard.Integration.Tests`, `[Trait("Category", "Integration")]` etiketiyle işaretlenir). Gerçek PostgreSQL üzerinde migration, kiracı izolasyonu ve karne sorgularını test eder.
+- **Frontend bileşen testleri (`[fast]`):** **Vitest + React Testing Library** (`frontend/src/**/*.test.tsx`). UI kabul kriterlerini kanıtlayan ana katmandır.
+- **Deterministik mod:** Backend testlerinde `FakeTimeProvider` ve sabit test verisi; frontend testlerinde `vi.useFakeTimers()`, sabit `tr-TR` yerel ayarı ve test ortamında kapalı CSS animasyon/geçişleri (`prefers-reduced-motion` + test CSS kuralı).
+- **Hız ayrımı (seçiciyle, listeyle değil):** Backend `[fast]` adımı `--filter "Category!=Integration"`, `full` entegrasyon adımı `--filter "Category=Integration"` ile çalışır (`fast ∪ full-only = tüm testler`).
 
 ## What must be tested
-<!-- e.g. every business rule (BR-n), every boundary/forbidden dependency; the e2e journeys and
-     budget, if the project has e2e at all (Test layers). -->
+- `docs/domain.md` içindeki her iş kuralı (**BR-1 … BR-13**) ve değişmez (**INV-1 … INV-5**).
+- `docs/architecture.md` içindeki yasaklı modül bağımlılıkları (mimari birim testleriyle).
+- Her hassas alan: çapraz kiracı (`org_id`) erişim reddi (`404`), `görüntüleyici` rolünün tüm yazma uçlarında reddi (`403`), para bölme/yuvarlama toplam tutarlılığı, `QuoteRevision`/`Target`/`EventLog` salt-ekleme bütünlüğü.
+- **E2E (Playwright):** v1 başlangıcında **yok** (bütçe: 0 yolculuk / 0 dk). UI durumları bileşen testleriyle, uçtan uca veri akışı gerçek PostgreSQL'li API entegrasyon testleriyle kanıtlanır. İleride kritik bir tarayıcı yolculuğu gerekirse bu bölüm bir ADR veya karar ile güncellenir.
 
 ## Test layers
 1. **The cheapest test that proves the criterion.** Unit first, then component or integration

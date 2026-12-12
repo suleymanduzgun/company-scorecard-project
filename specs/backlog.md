@@ -14,3 +14,9 @@ fix-2 lands here with `Deferred by: auto`). Nothing lands here without that deci
   — Recommendation: <the reviewer's action> — Deferred by: <name, or auto>, <YYYY-MM-DD>, <why>
   A decision deferred at bootstrap (its REPORT) uses Source: bootstrap <YYYY-MM-DD>.
 -->
+
+- **B-1** — Tahakkuk (hak ediş) esası parametresi değerlendirmesi — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: Pilot geri bildirimine göre v2'de kurum bazlı nakit/tahakkuk seçeneği için ayrı spec aç — Deferred by: Süleyman DÜZGÜN, 2026-12-12, v1 yalnızca nakit esası (tahsilat) ile başlayacak.
+- **B-2** — Ay kapanışı kilitleme (dönem kilidi) özelliği — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: Pilot kullanım sonrası geçmiş ay kilidi gerekirse v2'de spec aç — Deferred by: Süleyman DÜZGÜN, 2026-12-12, v1'de serbest düzenleme + EventLog izi yeterli.
+- **B-3** — Ek hedef metrikleri (yeni iş sayısı, marj, tahsilat oranı) — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: v1 sonrası v2/v3 yol haritasında ayrı spec ile ele al — Deferred by: Süleyman DÜZGÜN, 2026-12-12, v1 hedef metriği yalnızca tahsil edilen gelir.
+- **B-4** — KDV/brüt tutar gösterim tercihi — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: Pilot KOBİ'lerden güçlü talep gelirse v2'de gösterim parametresi olarak değerlendir — Deferred by: Süleyman DÜZGÜN, 2026-12-12, v1'de tüm tutarlar KDV hariç sabit.
+- **B-5** — SaaS fiyatlama modeli (kurum başı sabit vs kullanıcı başı) — Source: bootstrap 2026-12-12 — Severity: Info — Recommendation: Satış/ürün kararı netleştiğinde abonelik/faturalama spec'ine girdi yap — Deferred by: Süleyman DÜZGÜN, 2026-12-12, teknik v1 alan kuralları kapsamı dışında.
