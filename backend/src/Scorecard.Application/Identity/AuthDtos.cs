@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Scorecard.Domain.Identity;
 
 namespace Scorecard.Application.Identity;
@@ -10,9 +11,9 @@ public sealed record AuthenticatedUserDto(
     int FiscalYearStartMonth,
     string FullName,
     string Email,
-    UserRole Role,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] UserRole Role,
     string RoleDisplayName,
-    AuthProvider AuthProvider);
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] AuthProvider AuthProvider);
 
 public sealed record OrganizationDto(
     Guid Id,
@@ -24,9 +25,9 @@ public sealed record OrganizationUserDto(
     Guid Id,
     string FullName,
     string Email,
-    UserRole Role,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] UserRole Role,
     string RoleDisplayName,
-    AuthProvider AuthProvider,
+    [property: JsonConverter(typeof(JsonStringEnumConverter))] AuthProvider AuthProvider,
     DateTimeOffset CreatedAtUtc);
 
 public sealed record RegisterOrganizationCommand(

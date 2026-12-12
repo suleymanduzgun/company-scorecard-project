@@ -45,7 +45,17 @@ public sealed class AuthAndTenancyIntegrationTests : IAsyncLifetime
             c.Contains($"{AuthCookieHelper.SessionCookieName}=", StringComparison.Ordinal) &&
             c.Contains("httponly", StringComparison.OrdinalIgnoreCase));
 
-        var payload = await response.Content.ReadFromJsonAsync<AuthenticatedUserDto>();
+        var rawJson = await response.Content.ReadAsStringAsync();
+        using (var doc = JsonDocument.Parse(rawJson))
+        {
+            Assert.Equal(JsonValueKind.String, doc.RootElement.GetProperty("role").ValueKind);
+            Assert.Equal("Owner", doc.RootElement.GetProperty("role").GetString());
+            Assert.Equal("Local", doc.RootElement.GetProperty("authProvider").GetString());
+        }
+
+        var payload = JsonSerializer.Deserialize<AuthenticatedUserDto>(
+            rawJson,
+            new JsonSerializerOptions(JsonSerializerDefaults.Web));
         Assert.NotNull(payload);
         Assert.Equal("Boreas Mühendislik", payload.OrganizationName);
         Assert.Equal("TRY", payload.Currency);

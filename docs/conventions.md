@@ -38,6 +38,7 @@
 - EF Core para sütunlarında açıkça `HasPrecision(18, 2)` tanımlanmalıdır — aksi hâlde varsayılan hassasiyet uyarısı veya sessiz kırpma oluşur — from bootstrap.
 - Npgsql `DateTime` (`Kind=Unspecified`) kabul etmez — her zaman `DateOnly` veya UTC `DateTimeOffset` kullanın — from bootstrap.
 - JavaScript `number` ile para toplama/bölme kayan nokta hatası üretir — tüm para aritmetiği backend `decimal` katmanında yapılır, frontend yalnız biçimlendirir — from bootstrap.
+- ASP.NET Core `System.Text.Json` C# enum'larını varsayılan olarak sayı serileştirir — `Program.cs` içinde `JsonStringEnumConverter` kayıtlıdır ve yeni enum taşıyan API sözleşmeleri entegrasyon testinde ham JSON string olarak doğrulanmalıdır — from fix/enum-json-string-serialization.
 
 ## Enforced by tooling
 - **Backend (yürüyen iskelet ile etkinleştirilir):** C# nullable reference types (`<Nullable>enable</Nullable>`), uyarıları hata sayma (`<TreatWarningsAsErrors>true</TreatWarningsAsErrors>`), `.editorconfig` + `dotnet format --verify-no-changes`.
