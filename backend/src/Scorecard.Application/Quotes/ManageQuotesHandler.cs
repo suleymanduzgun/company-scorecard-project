@@ -108,42 +108,51 @@ public sealed class ManageQuotesHandler(
             return Result<QuoteDto>.Failure(ErrorCode.NotFound, "Sorumlu kullanıcı bulunamadı.");
         }
 
+        const int maxAttempts = 3;
         var now = timeProvider.GetUtcNow();
-        var nextSequence = await quoteRepository.GetNextSequenceForYearAsync(now.Year, cancellationToken);
-        var quoteNumber = Quote.FormatQuoteNumber(now.Year, nextSequence);
 
-        var created = Quote.Create(
-            tenantContext.OrganizationId!.Value,
-            quoteNumber,
-            customer.Id,
-            ownerUser.Id,
-            command.Title,
-            command.Amount,
-            command.ScopeNote,
-            command.ValidUntil,
-            now);
-
-        if (!created.IsSuccess)
+        for (var attempt = 1; attempt <= maxAttempts; attempt++)
         {
-            return Result<QuoteDto>.Failure(created.Error!.Code, created.Error.Message);
+            var nextSequence = await quoteRepository.GetNextSequenceForYearAsync(now.Year, cancellationToken);
+            var quoteNumber = Quote.FormatQuoteNumber(now.Year, nextSequence);
+
+            var created = Quote.Create(
+                tenantContext.OrganizationId!.Value,
+                quoteNumber,
+                customer.Id,
+                ownerUser.Id,
+                command.Title,
+                command.Amount,
+                command.ScopeNote,
+                command.ValidUntil,
+                now);
+
+            if (!created.IsSuccess)
+            {
+                return Result<QuoteDto>.Failure(created.Error!.Code, created.Error.Message);
+            }
+
+            var quote = created.Value!;
+            var eventLog = EventLog.Create(
+                tenantContext.OrganizationId.Value,
+                "Quote",
+                quote.Id,
+                "QuoteCreated",
+                $"{quote.QuoteNumber} oluşturuldu (R0: {quote.LatestRevision.Amount:0.##})",
+                tenantContext.UserId!.Value,
+                now);
+
+            if (await quoteRepository.TrySaveNewQuoteWithEventAsync(quote, eventLog, cancellationToken))
+            {
+                var customers = new Dictionary<Guid, string> { [customer.Id] = customer.Name };
+                var users = new Dictionary<Guid, string> { [ownerUser.Id] = ownerUser.FullName };
+                return Result<QuoteDto>.Success(MapQuote(quote, customers, users, now));
+            }
         }
 
-        var quote = created.Value!;
-        var eventLog = EventLog.Create(
-            tenantContext.OrganizationId.Value,
-            "Quote",
-            quote.Id,
-            "QuoteCreated",
-            $"{quote.QuoteNumber} oluşturuldu (R0: {quote.LatestRevision.Amount:0.##})",
-            tenantContext.UserId!.Value,
-            now);
-
-        await quoteRepository.AddQuoteWithEventAsync(quote, eventLog, cancellationToken);
-        await quoteRepository.SaveChangesAsync(cancellationToken);
-
-        var customers = new Dictionary<Guid, string> { [customer.Id] = customer.Name };
-        var users = new Dictionary<Guid, string> { [ownerUser.Id] = ownerUser.FullName };
-        return Result<QuoteDto>.Success(MapQuote(quote, customers, users, now));
+        return Result<QuoteDto>.Failure(
+            ErrorCode.Conflict,
+            "Eşzamanlı teklif numarası çakışması oluştu. Lütfen tekrar deneyin.");
     }
 
     public async Task<Result<QuoteDto>> AddRevisionAsync(

@@ -145,6 +145,17 @@ public sealed class ManageQuotesHandlerTests
             return Task.CompletedTask;
         }
 
+        public Task<bool> TrySaveNewQuoteWithEventAsync(Quote quote, EventLog eventLog, CancellationToken cancellationToken)
+        {
+            if (Quotes.Any(q => q.QuoteNumber == quote.QuoteNumber))
+            {
+                return Task.FromResult(false);
+            }
+            Quotes.Add(quote);
+            Events.Add(eventLog);
+            return Task.FromResult(true);
+        }
+
         public Task AddRevisionWithEventAsync(QuoteRevision revision, EventLog eventLog, CancellationToken cancellationToken)
         {
             Events.Add(eventLog);

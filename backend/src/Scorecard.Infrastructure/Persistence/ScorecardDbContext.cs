@@ -45,7 +45,21 @@ public sealed class ScorecardDbContext(
             .HasQueryFilter(e => CurrentOrganizationId != null && e.OrganizationId == CurrentOrganizationId);
     }
 
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        EnsureAppendOnly();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default)
+    {
+        EnsureAppendOnly();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
+    private void EnsureAppendOnly()
     {
         var invalidAppendOnlyMutation = ChangeTracker.Entries()
             .Any(e =>
@@ -57,7 +71,5 @@ public sealed class ScorecardDbContext(
             throw new InvalidOperationException(
                 "QuoteRevision ve EventLog kayıtları salt-ekleme (append-only) kuralına tabidir; değiştirilemez veya silinemez.");
         }
-
-        return base.SaveChangesAsync(cancellationToken);
     }
 }

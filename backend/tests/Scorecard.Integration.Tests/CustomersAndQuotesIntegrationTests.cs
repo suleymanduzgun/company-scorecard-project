@@ -3,11 +3,14 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Scorecard.Api.Security;
 using Scorecard.Application.Customers;
 using Scorecard.Application.Quotes;
 using Scorecard.Domain.Quotes;
+using Scorecard.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 using Xunit;
 
@@ -84,6 +87,22 @@ public sealed class CustomersAndQuotesIntegrationTests : IAsyncLifetime
         Assert.Equal(QuoteStatus.Draft, q1.Status);
         Assert.Equal("R0", q1.CurrentRevisionLabel);
         Assert.Single(q1.Revisions);
+
+        // Verify EventLog rows persisted in PostgreSQL & append-only guard blocks mutations
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ScorecardDbContext>();
+        var persistedEvents = await db.EventLogs.IgnoreQueryFilters()
+            .Where(e => e.EntityId == q1.Id || e.EntityId == q2.Id)
+            .ToListAsync();
+        Assert.Equal(2, persistedEvents.Count);
+
+        db.EventLogs.Remove(persistedEvents[0]);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        db.Entry(persistedEvents[0]).State = EntityState.Unchanged;
+
+        var persistedRevision = await db.QuoteRevisions.IgnoreQueryFilters().FirstAsync(r => r.QuoteId == q1.Id);
+        db.QuoteRevisions.Remove(persistedRevision);
+        Assert.Throws<InvalidOperationException>(() => db.SaveChanges());
     }
 
     [Fact]
@@ -286,6 +305,34 @@ public sealed class CustomersAndQuotesIntegrationTests : IAsyncLifetime
         crossRevReq.Headers.Add(AuthCookieHelper.CsrfHeaderName, csrfA);
         using var crossRevResp = await clientA.SendAsync(crossRevReq);
         Assert.Equal(HttpStatusCode.NotFound, crossRevResp.StatusCode);
+
+        // Org A updates Org B's customer -> 404
+        using var crossCustPut = new HttpRequestMessage(HttpMethod.Put, $"/api/v1/customers/{customerB.Id}")
+        {
+            Content = JsonContent.Create(new { name = "Ele Geçirildi" })
+        };
+        crossCustPut.Headers.Add(AuthCookieHelper.CsrfHeaderName, csrfA);
+        using var crossCustPutResp = await clientA.SendAsync(crossCustPut);
+        Assert.Equal(HttpStatusCode.NotFound, crossCustPutResp.StatusCode);
+
+        // Org A changes Org B's quote status -> 404
+        using var crossStatusReq = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/quotes/{quoteB.Id}/status")
+        {
+            Content = JsonContent.Create(new { targetStatus = "Sent" })
+        };
+        crossStatusReq.Headers.Add(AuthCookieHelper.CsrfHeaderName, csrfA);
+        using var crossStatusResp = await clientA.SendAsync(crossStatusReq);
+        Assert.Equal(HttpStatusCode.NotFound, crossStatusResp.StatusCode);
+
+        // Org A creates quote referencing Org B's ownerUserId -> 404
+        var customerA = await PostWithCsrfAsync<CustomerDto>(clientA, csrfA, "/api/v1/customers", new { name = "A Müşterisi" }, HttpStatusCode.Created);
+        using var crossOwnerReq = new HttpRequestMessage(HttpMethod.Post, "/api/v1/quotes")
+        {
+            Content = JsonContent.Create(new { customerId = customerA.Id, title = "Sızma Sorumlu", amount = 1000m, ownerUserId = quoteB.OwnerUserId })
+        };
+        crossOwnerReq.Headers.Add(AuthCookieHelper.CsrfHeaderName, csrfA);
+        using var crossOwnerResp = await clientA.SendAsync(crossOwnerReq);
+        Assert.Equal(HttpStatusCode.NotFound, crossOwnerResp.StatusCode);
     }
 
     private WebApplicationFactory<Program> CreateFactory() =>

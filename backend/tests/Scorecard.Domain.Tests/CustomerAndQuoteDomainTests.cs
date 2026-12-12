@@ -77,6 +77,19 @@ public sealed class CustomerAndQuoteDomainTests
         Assert.Equal(LossReason.Price, quote.LossReason);
     }
 
+    [Fact]
+    public void QuoteRevision_Create_RejectsSubCentZeroAndOversizedNote()
+    {
+        var subCent = QuoteRevision.Create(Guid.CreateVersion7(), Guid.CreateVersion7(), 0, 0.004m, "Not", FixedNow);
+        Assert.False(subCent.IsSuccess);
+        Assert.Equal(ErrorCode.Validation, subCent.Error!.Code);
+
+        var longNote = new string('x', 1001);
+        var oversized = QuoteRevision.Create(Guid.CreateVersion7(), Guid.CreateVersion7(), 0, 100m, longNote, FixedNow);
+        Assert.False(oversized.IsSuccess);
+        Assert.Equal(ErrorCode.Validation, oversized.Error!.Code);
+    }
+
     private static Quote CreateSampleQuote() =>
         Quote.Create(
             Guid.CreateVersion7(),

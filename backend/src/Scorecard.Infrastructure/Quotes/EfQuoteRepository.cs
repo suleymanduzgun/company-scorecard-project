@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Scorecard.Application.Quotes;
 using Scorecard.Domain.Audit;
 using Scorecard.Domain.Quotes;
@@ -40,6 +41,36 @@ public sealed class EfQuoteRepository(ScorecardDbContext dbContext) : IQuoteRepo
         await dbContext.Quotes.AddAsync(quote, cancellationToken);
         await dbContext.EventLogs.AddAsync(eventLog, cancellationToken);
     }
+
+    public async Task<bool> TrySaveNewQuoteWithEventAsync(
+        Quote quote,
+        EventLog eventLog,
+        CancellationToken cancellationToken)
+    {
+        await dbContext.Quotes.AddAsync(quote, cancellationToken);
+        await dbContext.EventLogs.AddAsync(eventLog, cancellationToken);
+
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+            return true;
+        }
+        catch (DbUpdateException ex) when (IsUniqueQuoteNumberViolation(ex))
+        {
+            dbContext.Entry(eventLog).State = EntityState.Detached;
+            foreach (var rev in quote.Revisions)
+            {
+                dbContext.Entry(rev).State = EntityState.Detached;
+            }
+            dbContext.Entry(quote).State = EntityState.Detached;
+            return false;
+        }
+    }
+
+    private static bool IsUniqueQuoteNumberViolation(DbUpdateException ex) =>
+        ex.InnerException is PostgresException pg &&
+        pg.SqlState == PostgresErrorCodes.UniqueViolation &&
+        string.Equals(pg.ConstraintName, "ix_quotes_org_id_quote_number", StringComparison.OrdinalIgnoreCase);
 
     public async Task AddRevisionWithEventAsync(QuoteRevision revision, EventLog eventLog, CancellationToken cancellationToken)
     {

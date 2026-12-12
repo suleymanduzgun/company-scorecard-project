@@ -34,9 +34,18 @@ public sealed class QuoteRevision
             return Result<QuoteRevision>.Failure(ErrorCode.Validation, "Revizyon numarası negatif olamaz.");
         }
 
-        if (amount <= 0m)
+        var roundedAmount = decimal.Round(amount, 2, MidpointRounding.AwayFromZero);
+        if (roundedAmount <= 0m)
         {
             return Result<QuoteRevision>.Failure(ErrorCode.Validation, "Teklif tutarı sıfırdan büyük olmalıdır.");
+        }
+
+        var normalizedNote = string.IsNullOrWhiteSpace(scopeNote) ? null : scopeNote.Trim();
+        if (normalizedNote is not null && normalizedNote.Length > 1000)
+        {
+            return Result<QuoteRevision>.Failure(
+                ErrorCode.Validation,
+                "Kapsam notu en fazla 1000 karakter olabilir.");
         }
 
         return Result<QuoteRevision>.Success(new QuoteRevision
@@ -45,8 +54,8 @@ public sealed class QuoteRevision
             OrganizationId = organizationId,
             QuoteId = quoteId,
             RevisionNumber = revisionNumber,
-            Amount = decimal.Round(amount, 2, MidpointRounding.AwayFromZero),
-            ScopeNote = string.IsNullOrWhiteSpace(scopeNote) ? null : scopeNote.Trim(),
+            Amount = roundedAmount,
+            ScopeNote = normalizedNote,
             CreatedAtUtc = createdAtUtc
         });
     }
