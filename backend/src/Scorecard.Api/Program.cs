@@ -89,6 +89,8 @@ app.MapHealthEndpoints();
 app.MapAuthEndpoints();
 app.MapOrganizationEndpoints();
 app.MapUserEndpoints();
+app.MapCustomerEndpoints();
+app.MapQuoteEndpoints();
 
 app.Run();
 

@@ -7,6 +7,7 @@ public static class AuthorizationPolicies
 {
     public const string OwnerOnly = "OwnerOnly";
     public const string CanWrite = "CanWrite";
+    public const string CanManageSales = "CanManageSales";
 
     public static void Configure(AuthorizationOptions options)
     {
@@ -24,5 +25,11 @@ public static class AuthorizationPolicies
                     nameof(UserRole.Owner),
                     nameof(UserRole.Sales),
                     nameof(UserRole.Finance)));
+
+        options.AddPolicy(CanManageSales, policy =>
+            policy.RequireAuthenticatedUser()
+                .RequireRole(
+                    nameof(UserRole.Owner),
+                    nameof(UserRole.Sales)));
     }
 }

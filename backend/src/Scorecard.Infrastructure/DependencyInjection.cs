@@ -1,11 +1,15 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Scorecard.Application.Customers;
 using Scorecard.Application.Health;
 using Scorecard.Application.Identity;
+using Scorecard.Application.Quotes;
+using Scorecard.Infrastructure.Customers;
 using Scorecard.Infrastructure.Health;
 using Scorecard.Infrastructure.Identity;
 using Scorecard.Infrastructure.Persistence;
+using Scorecard.Infrastructure.Quotes;
 
 namespace Scorecard.Infrastructure;
 
@@ -37,6 +41,11 @@ public static class DependencyInjection
         services.AddScoped<OAuthCallbackHandler>();
         services.AddScoped<CompleteOAuthRegistrationHandler>();
         services.AddScoped<ManageUsersHandler>();
+
+        services.AddScoped<ICustomerRepository, EfCustomerRepository>();
+        services.AddScoped<ManageCustomersHandler>();
+        services.AddScoped<IQuoteRepository, EfQuoteRepository>();
+        services.AddScoped<ManageQuotesHandler>();
 
         return services;
     }

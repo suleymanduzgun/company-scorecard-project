@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './features/auth/AuthContext';
 import { CompleteOrgPage } from './features/auth/CompleteOrgPage';
 import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
+import { QuotesPipelinePage } from './features/quotes/QuotesPipelinePage';
 import { ScorecardHomePage } from './features/scorecard/ScorecardHomePage';
 import { SettingsPage } from './features/settings/SettingsPage';
 import type { ActivePage } from './shared/layout/AppShell';
@@ -59,6 +60,12 @@ function AppContent() {
         }}
         onSwitchToRegister={() => setAuthMode('register')}
       />
+    );
+  }
+
+  if (activePage === 'quotes') {
+    return (
+      <QuotesPipelinePage user={user} onNavigate={setActivePage} onLogout={() => void logout()} />
     );
   }
 
